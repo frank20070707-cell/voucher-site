@@ -25,6 +25,7 @@
       }
     };
   </script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -143,12 +144,13 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- 視圖 A：登入畫面 -->
+  <!-- ============================= -->
+  <!-- 視圖 A：登入畫面               -->
+  <!-- ============================= -->
   <div id="login-view" class="min-h-screen bg-obsidian-ambient relative overflow-hidden flex flex-col justify-center items-center px-4 sm:px-6 py-8 sm:py-12">
     <div class="bg-grid-subtle absolute inset-0 pointer-events-none"></div>
 
     <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] border border-[#C6A25F]/30 fade-in">
-
       <div class="lg:col-span-5 bg-gradient-to-b from-[#111D33]/95 to-[#0B1220]/95 p-7 sm:p-9 lg:p-11 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#C6A25F]/20 relative overflow-hidden">
         <div>
           <div class="flex items-center space-x-3.5">
@@ -242,9 +244,12 @@
     <p class="relative z-10 text-[11px] tracking-[0.18em] text-slate-400/60 mt-7 uppercase text-center">Secured Voucher Distribution System</p>
   </div>
 
-  <!-- 視圖 B：禮券儀表板（無管理者後台區塊） -->
+  <!-- ============================= -->
+  <!-- 視圖 B：主系統（同頁切換禮券／後台） -->
+  <!-- ============================= -->
   <div id="app-view" class="hidden min-h-screen flex flex-col bg-ivory text-slate-800">
 
+    <!-- 頂部導覽列 -->
     <header class="bg-obsidian text-white border-b border-[#C6A25F]/25 sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex justify-between items-center gap-2">
         <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
@@ -255,8 +260,8 @@
             </svg>
           </div>
           <div class="leading-tight truncate">
-            <p class="text-[9px] tracking-[0.24em] text-[#DFC58E] uppercase hidden sm:block">Voucher Center</p>
-            <h1 class="font-editorial text-sm sm:text-lg tracking-wider text-white truncate">禮券發放與兌換中心</h1>
+            <p id="header-subtitle" class="text-[9px] tracking-[0.24em] text-[#DFC58E] uppercase hidden sm:block">Voucher Center</p>
+            <h1 id="header-title" class="font-editorial text-sm sm:text-lg tracking-wider text-white truncate">禮券發放與兌換中心</h1>
           </div>
         </div>
 
@@ -265,10 +270,11 @@
             <span class="w-1.5 h-1.5 rounded-full bg-[#C6A25F]"></span>
             <span id="nav-user-email" class="truncate max-w-[190px]"></span>
           </div>
-          <a id="admin-console-link" href="admin.html" target="_blank" rel="noopener noreferrer"
+          <!-- 僅系統管理員可見的同頁切換按鈕 -->
+          <button type="button" id="toggle-admin-view-btn"
             class="hidden text-xs sm:text-sm px-3 py-1.5 rounded-md bg-[#C6A25F]/15 border border-[#C6A25F]/50 text-[#DFC58E] hover:bg-[#C6A25F]/25 transition tracking-wide">
             管理者控制台
-          </a>
+          </button>
           <button type="button" id="open-pwd-btn"
             class="text-xs sm:text-sm text-slate-200 hover:text-[#DFC58E] transition tracking-wide flex items-center space-x-1 px-2 py-1.5">
             <svg class="w-4 h-4 text-[#C6A25F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
@@ -284,8 +290,8 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-9 space-y-8 sm:space-y-10">
-
+    <!-- 子視圖 1：個人禮券儀表板 -->
+    <main id="voucher-workspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-9 space-y-8 sm:space-y-10">
       <section class="hero-card rounded-2xl p-6 sm:p-9 text-white relative overflow-hidden fade-in">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
           <div>
@@ -341,6 +347,172 @@
         <div id="empty-msg" class="hidden text-center py-14 bg-white/70 rounded-2xl border border-dashed border-[#D5CEBF]">
           <p id="empty-msg-text" class="text-sm text-slate-500">目前尚無符合條件的禮券。</p>
         </div>
+      </section>
+    </main>
+
+    <!-- 子視圖 2：管理者控制台（預設隱藏，僅管理員點擊按鈕後切換顯示） -->
+    <main id="admin-workspace" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-9 space-y-6 fade-in">
+      <div class="bg-obsidian rounded-2xl overflow-hidden border border-[#C6A25F]/35 shadow-sm">
+        <div class="px-5 sm:px-8 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10">
+          <div>
+            <p class="text-[10px] tracking-[0.26em] text-[#DFC58E] uppercase">Management Suite</p>
+            <h2 class="font-editorial text-xl sm:text-2xl text-white tracking-wide mt-0.5">帳號與禮券管理中心</h2>
+          </div>
+          <span class="self-start sm:self-auto text-[11px] px-3 py-1 rounded-full bg-[#C6A25F]/15 text-[#DFC58E] border border-[#C6A25F]/35">隨機密碼長度 14 碼・強制換碼</span>
+        </div>
+
+        <nav class="flex space-x-1 overflow-x-auto px-3 sm:px-6" id="admin-tabs">
+          <button type="button" data-tab="accounts" class="admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-[#C6A25F] text-[#DFC58E] whitespace-nowrap transition">帳號管理與單人禮券</button>
+          <button type="button" data-tab="batch-users" class="admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">批次新增帳號</button>
+          <button type="button" data-tab="batch-vouchers" class="admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">批次匯入禮券</button>
+          <button type="button" data-tab="overview" class="admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">全部禮券總覽</button>
+        </nav>
+      </div>
+
+      <!-- 頁籤 1：帳號管理 -->
+      <section id="tab-accounts" class="bg-white rounded-2xl border border-[#E6E0D3] p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-editorial text-xl font-semibold text-obsidian">已建檔帳號列表</h3>
+            <p class="text-xs text-slate-500 mt-0.5">可修改姓名、重新生成隨機密碼供複製（舊密碼將立即失效，且登入後須強制換碼），或新增／修改該人員的禮券。</p>
+          </div>
+          <button type="button" id="reload-accounts-btn" class="self-start sm:self-auto text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新載入列表</button>
+        </div>
+
+        <div id="generated-pwd-box" class="hidden rounded-xl border border-[#C6A25F]/50 bg-[#FAF6EC] p-4 sm:p-5 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-obsidian">已為 <span id="gen-pwd-target-email" class="font-mono text-[#9A7839]"></span> 重新生成隨機密碼（14 碼，含大小寫英文、數字與符號）</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">舊密碼已立即失效，且已設定該帳號登入後<strong>須強制更換密碼</strong>才能使用網站；請複製此密碼提供給使用者。</p>
+            </div>
+            <button type="button" id="copy-gen-pwd-btn" class="btn-gold px-4 py-2 rounded-lg text-xs font-semibold shrink-0">一鍵複製密碼</button>
+          </div>
+          <div class="bg-white border border-[#E6E0D3] rounded-lg px-4 py-2.5 font-mono text-sm sm:text-base font-bold text-obsidian tracking-wider select-all" id="gen-pwd-value"></div>
+        </div>
+
+        <div class="overflow-x-auto border border-[#E6E0D3] rounded-xl">
+          <table class="min-w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-[#FAF8F3] text-slate-600 uppercase tracking-wider border-b border-[#E6E0D3]">
+              <tr>
+                <th class="px-4 py-3 font-semibold">Email 帳號</th>
+                <th class="px-4 py-3 font-semibold">姓名</th>
+                <th class="px-4 py-3 font-semibold text-center">強制換碼狀態</th>
+                <th class="px-4 py-3 font-semibold text-right">管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-tbody" class="divide-y divide-[#EFECE4] bg-white">
+              <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">載入帳號中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 頁籤 2：批次新增帳號 -->
+      <section id="tab-batch-users" class="hidden bg-white rounded-2xl border border-[#E6E0D3] p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 bg-[#FAF8F3] border border-[#E6E0D3] rounded-xl p-4 text-xs sm:text-sm text-slate-600">
+          <div class="space-y-1">
+            <p class="font-semibold text-obsidian">批次建立帳號說明</p>
+            <p class="text-xs leading-relaxed">
+              每行一筆，格式：<code class="bg-white px-1 rounded border">email</code> 或 <code class="bg-white px-1 rounded border">email,姓名</code> 或 <code class="bg-white px-1 rounded border">email,姓名,自訂密碼</code>（自訂密碼須至少 10 碼且含大小寫英文與數字）。<br />
+              若留白密碼，系統會自動產生 <strong>14 碼英文數字符號隨機密碼</strong>，並要求該人員首次登入時<strong>強制更換密碼</strong>。
+            </p>
+          </div>
+          <button type="button" id="download-user-template-btn" class="shrink-0 self-start text-xs font-medium px-3.5 py-2 rounded-lg border border-[#C6A25F]/60 text-obsidian hover:bg-[#C6A25F]/10 transition whitespace-nowrap">下載範本 (.xlsx)</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <label for="batch-users-text" class="block text-xs font-semibold tracking-wider text-slate-700 uppercase mb-2">直接貼上名單</label>
+            <textarea id="batch-users-text" rows="5" placeholder="member1@gmail.com, 王小明
+member2@gmail.com, 陳雅婷"
+              class="w-full px-3.5 py-3 text-sm bg-white border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none font-mono"></textarea>
+          </div>
+          <div class="flex flex-col justify-between">
+            <div>
+              <label for="batch-users-file" class="block text-xs font-semibold tracking-wider text-slate-700 uppercase mb-2">或上傳 Excel / CSV 檔案</label>
+              <input type="file" id="batch-users-file" accept=".xlsx,.xls,.csv"
+                class="block w-full text-xs text-slate-600 border border-[#D8D1C2] rounded-lg p-2.5 bg-[#FAF8F3] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-[#DFC58E] cursor-pointer" />
+            </div>
+            <div class="pt-5 flex flex-wrap items-center gap-3">
+              <button type="button" id="batch-create-users-btn" class="btn-gold px-6 py-2.5 rounded-lg text-sm font-semibold tracking-wide w-full sm:w-auto">開始批次建立帳號</button>
+              <span id="batch-users-status" class="text-xs text-slate-600"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="batch-users-result-wrap" class="hidden space-y-4 pt-4 border-t border-[#E6E0D3]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+            <p class="text-xs text-amber-900">離開或重新整理頁面後將<strong>無法再次查看初始密碼</strong>，請立即下載或複製帳密總表。</p>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" id="copy-users-result-btn" class="text-xs px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-700 font-medium">複製文字</button>
+              <button type="button" id="export-users-xlsx-btn" class="text-xs px-3.5 py-1.5 rounded-md btn-obsidian font-medium">下載 Excel 總表</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-[#E6E0D3] rounded-xl">
+            <table class="min-w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-[#FAF8F3] text-slate-600 uppercase tracking-wider border-b border-[#E6E0D3]">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">帳號 (Email)</th>
+                  <th class="px-4 py-3 font-semibold">姓名</th>
+                  <th class="px-4 py-3 font-semibold">初始密碼</th>
+                  <th class="px-4 py-3 font-semibold">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="batch-users-tbody" class="divide-y divide-[#EFECE4] bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 頁籤 3：批次匯入禮券 -->
+      <section id="tab-batch-vouchers" class="hidden bg-white rounded-2xl border border-[#E6E0D3] p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 bg-[#FAF8F3] border border-[#E6E0D3] rounded-xl p-4 text-xs sm:text-sm text-slate-600">
+          <div class="space-y-1">
+            <p class="font-semibold text-obsidian">試算表欄位說明</p>
+            <p class="text-xs leading-relaxed">
+              第一列標題需包含：<code class="bg-white px-1 rounded border">ownerEmail</code>、<code class="bg-white px-1 rounded border">brand</code>、<code class="bg-white px-1 rounded border">name</code>、<code class="bg-white px-1 rounded border">amount</code>、<code class="bg-white px-1 rounded border">url</code>。
+            </p>
+          </div>
+          <button type="button" id="download-voucher-template-btn" class="shrink-0 self-start text-xs font-medium px-3.5 py-2 rounded-lg border border-[#C6A25F]/60 text-obsidian hover:bg-[#C6A25F]/10 transition whitespace-nowrap">下載範本 (.xlsx)</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv"
+            class="flex-1 text-xs text-slate-600 border border-[#D8D1C2] rounded-lg p-2.5 bg-[#FAF8F3] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-[#DFC58E] cursor-pointer" />
+          <button type="button" id="batch-upload-vouchers-btn" class="whitespace-nowrap btn-gold font-semibold text-sm px-6 py-3 rounded-lg tracking-wide">開始匯入禮券資料庫</button>
+        </div>
+        <p id="upload-status" class="text-xs sm:text-sm text-slate-600"></p>
+      </section>
+
+      <!-- 頁籤 4：全部禮券總覽 -->
+      <section id="tab-overview" class="hidden bg-white rounded-2xl border border-[#E6E0D3] p-5 sm:p-8 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input type="text" id="admin-search-input" placeholder="搜尋 Email、品牌或禮券名稱..."
+            class="w-full sm:w-80 px-4 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
+          <div class="flex items-center gap-2">
+            <button type="button" id="admin-refresh-btn" class="flex-1 sm:flex-none text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新整理</button>
+            <button type="button" id="admin-export-vouchers-btn" class="flex-1 sm:flex-none text-xs px-3.5 py-2 rounded-lg btn-obsidian font-medium">匯出總表 (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-[#E6E0D3] rounded-xl">
+          <table class="min-w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-[#FAF8F3] text-slate-600 uppercase tracking-wider border-b border-[#E6E0D3]">
+              <tr>
+                <th class="px-4 py-3 font-semibold">收件人 (Email)</th>
+                <th class="px-4 py-3 font-semibold">品牌</th>
+                <th class="px-4 py-3 font-semibold">禮券名稱</th>
+                <th class="px-4 py-3 font-semibold text-right">面額</th>
+                <th class="px-4 py-3 font-semibold text-center">使用狀態</th>
+                <th class="px-4 py-3 font-semibold text-right">管理</th>
+              </tr>
+            </thead>
+            <tbody id="admin-vouchers-tbody" class="divide-y divide-[#EFECE4] bg-white">
+              <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="admin-overview-summary" class="text-xs text-slate-500"></p>
       </section>
     </main>
 
@@ -404,6 +576,74 @@
     </div>
   </div>
 
+  <!-- 彈窗 C：管理指定人員的禮券（新增 / 修改 / 刪除） -->
+  <div id="user-voucher-modal" class="hidden fixed inset-0 bg-obsidian/70 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-[#FCFBF8] rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-[#C6A25F]/40 max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-start justify-between gap-4 border-b border-[#E6E0D3] pb-4">
+        <div>
+          <p class="text-[10px] tracking-[0.22em] text-goldDark uppercase font-semibold">Member Vouchers</p>
+          <h4 class="font-editorial text-xl font-semibold text-obsidian mt-0.5">管理禮券：<span id="uv-target-email" class="font-mono text-base text-[#9A7839]"></span></h4>
+        </div>
+        <button type="button" id="close-uv-modal-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">關閉</button>
+      </div>
+
+      <form id="uv-edit-form" class="bg-white rounded-xl border border-[#E6E0D3] p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h5 id="uv-form-title" class="text-sm font-bold text-obsidian">新增禮券給此人員</h5>
+          <button type="button" id="uv-cancel-edit-btn" class="hidden text-xs text-slate-500 hover:underline">取消編輯（改為新增）</button>
+        </div>
+        <input type="hidden" id="uv-editing-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="uv-brand" class="block text-xs font-medium text-slate-700 mb-1">品牌名稱</label>
+            <input type="text" id="uv-brand" required placeholder="例如：星巴克"
+              class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
+          </div>
+          <div>
+            <label for="uv-name" class="block text-xs font-medium text-slate-700 mb-1">禮券名稱</label>
+            <input type="text" id="uv-name" required placeholder="例如：飲料即享券"
+              class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
+          </div>
+          <div>
+            <label for="uv-amount" class="block text-xs font-medium text-slate-700 mb-1">面額 (NT$)</label>
+            <input type="number" id="uv-amount" required min="0" step="1" placeholder="500"
+              class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="uv-url" class="block text-xs font-medium text-slate-700 mb-1">兌換連結 (URL)</label>
+          <input type="url" id="uv-url" required placeholder="https://..."
+            class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none font-mono" />
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
+            <input type="checkbox" id="uv-is-used" class="rounded border-slate-300" />
+            <span>已標記用完</span>
+          </label>
+          <button type="submit" id="uv-save-btn" class="btn-gold px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold">儲存禮券</button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <h5 class="text-xs font-semibold uppercase tracking-wider text-slate-500">此人員現有禮券</h5>
+        <div class="overflow-x-auto border border-[#E6E0D3] rounded-xl">
+          <table class="min-w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-[#FAF8F3] text-slate-600 border-b border-[#E6E0D3]">
+              <tr>
+                <th class="px-3 py-2.5">品牌</th>
+                <th class="px-3 py-2.5">禮券名稱</th>
+                <th class="px-3 py-2.5 text-right">面額</th>
+                <th class="px-3 py-2.5 text-center">狀態</th>
+                <th class="px-3 py-2.5 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="uv-list-tbody" class="divide-y divide-[#EFECE4] bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       var loginEmailInput = document.getElementById('login-email');
@@ -453,34 +693,60 @@
       var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
       var auth = firebase.auth();
       var db = firebase.firestore();
+      var secondaryApp = firebase.apps.find(function (a) { return a.name === "AdminUserCreator"; })
+        || firebase.initializeApp(firebaseConfig, "AdminUserCreator");
+      var secondaryAuth = secondaryApp.auth();
 
       var currentUser = null;
       var isAdmin = false;
+      var isAdminView = false;
       var mustChangePassword = false;
       var myVouchers = [];
       var currentFilter = 'all';
+      var accountsList = [];
+      var allVouchersAdmin = [];
+      var lastCreatedUsers = [];
+      var activeVoucherManageEmail = '';
 
-      // 密碼強度驗證：長度 >= 10，含小寫英文、大寫英文、數字；特殊符號可選填
+      // ─── 工具函式 ────────────────────────────────────────────
       function validatePasswordPolicy(pwd) {
-        if (typeof pwd !== 'string' || pwd.length < 10) {
-          return "密碼長度不得小於 10 個字元。";
-        }
-        if (!/[a-z]/.test(pwd)) {
-          return "密碼必須包含至少 1 個小寫英文字母（a-z）。";
-        }
-        if (!/[A-Z]/.test(pwd)) {
-          return "密碼必須包含至少 1 個大寫英文字母（A-Z）。";
-        }
-        if (!/[0-9]/.test(pwd)) {
-          return "密碼必須包含至少 1 個數字（0-9）。";
-        }
+        if (typeof pwd !== 'string' || pwd.length < 10) return "密碼長度不得小於 10 個字元。";
+        if (!/[a-z]/.test(pwd)) return "密碼必須包含至少 1 個小寫英文字母（a-z）。";
+        if (!/[A-Z]/.test(pwd)) return "密碼必須包含至少 1 個大寫英文字母（A-Z）。";
+        if (!/[0-9]/.test(pwd)) return "密碼必須包含至少 1 個數字（0-9）。";
         return "";
+      }
+
+      function generateStrongRandomPassword(length) {
+        length = Math.max(12, length || 14);
+        var upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        var lower = "abcdefghjkmnpqrstuvwxyz";
+        var digits = "23456789";
+        var symbols = "!@#$%&*+-=?";
+        var all = upper + lower + digits + symbols;
+        function rand(max) {
+          var buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % max;
+        }
+        var chars = [
+          upper[rand(upper.length)],
+          lower[rand(lower.length)],
+          digits[rand(digits.length)],
+          symbols[rand(symbols.length)]
+        ];
+        for (var i = chars.length; i < length; i++) chars.push(all[rand(all.length)]);
+        for (var k = chars.length - 1; k > 0; k--) {
+          var m = rand(k + 1);
+          var tmp = chars[k]; chars[k] = chars[m]; chars[m] = tmp;
+        }
+        return chars.join('');
       }
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+          .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>')
+          .replace(/"/g, '"').replace(/'/g, ''');
       }
 
       function sanitizeUrl(raw) {
@@ -492,6 +758,64 @@
         return '#';
       }
 
+      function parseAmount(raw) {
+        var num = Number(String(raw == null ? '' : raw).replace(/[^0-9.\-]/g, ''));
+        return isFinite(num) ? num : 0;
+      }
+
+      function getField(row, candidates) {
+        var keys = Object.keys(row || {});
+        for (var i = 0; i < candidates.length; i++) {
+          var target = candidates[i].toLowerCase();
+          for (var j = 0; j < keys.length; j++) {
+            if (keys[j].trim().toLowerCase() === target && row[keys[j]] !== undefined && row[keys[j]] !== null && String(row[keys[j]]).trim() !== '') {
+              return String(row[keys[j]]).trim();
+            }
+          }
+        }
+        return '';
+      }
+
+      function readSpreadsheetFile(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            try {
+              var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', codepage: 65001 });
+              resolve(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }));
+            } catch (err) { reject(err); }
+          };
+          reader.onerror = function () { reject(new Error('檔案讀取失敗')); };
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      // ─── 同頁視圖切換（我的禮券 ↔ 管理者控制台） ─────────────
+      var voucherWorkspace = document.getElementById('voucher-workspace');
+      var adminWorkspace = document.getElementById('admin-workspace');
+      var toggleAdminBtn = document.getElementById('toggle-admin-view-btn');
+
+      function setAdminView(showAdmin) {
+        if (showAdmin && !isAdmin) return;
+        isAdminView = Boolean(showAdmin);
+        voucherWorkspace.classList.toggle('hidden', isAdminView);
+        adminWorkspace.classList.toggle('hidden', !isAdminView);
+        toggleAdminBtn.textContent = isAdminView ? '返回我的禮券' : '管理者控制台';
+        document.getElementById('header-subtitle').textContent = isAdminView ? 'Admin Console' : 'Voucher Center';
+        document.getElementById('header-title').textContent = isAdminView ? '管理者控制台' : '禮券發放與兌換中心';
+
+        if (isAdminView) {
+          loadAccounts();
+        } else if (currentUser) {
+          loadMyVouchers((currentUser.email || '').toLowerCase());
+        }
+      }
+
+      toggleAdminBtn.addEventListener('click', function () {
+        setAdminView(!isAdminView);
+      });
+
+      // ─── 登入與登出 ──────────────────────────────────────────
       loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
         var email = loginEmailInput.value.trim().toLowerCase();
@@ -507,9 +831,7 @@
         loginBtnText.textContent = "驗證中...";
 
         auth.signInWithEmailAndPassword(email, pwd)
-          .then(function () {
-            loginPwdInput.value = '';
-          })
+          .then(function () { loginPwdInput.value = ''; })
           .catch(function (err) {
             var code = err && err.code ? err.code : '';
             if (code === 'auth/too-many-requests') {
@@ -518,8 +840,6 @@
               showLoginError("電子郵件格式不正確，請重新確認。");
             } else if (code === 'auth/unauthorized-domain') {
               showLoginError("此網址尚未加入 Firebase「已授權網域」，請先至 Firebase 後台新增此網域。");
-            } else if (code === 'auth/operation-not-supported-in-this-environment') {
-              showLoginError("請勿直接雙擊電腦檔案開啟，請上傳至 Netlify 並透過 https:// 網址登入。");
             } else {
               showLoginError("帳號或密碼錯誤，或此帳號尚未由管理員開通。（" + (code || err.message) + "）");
             }
@@ -580,7 +900,8 @@
             .finally(function () {
               document.getElementById('greeting-name').textContent = displayName;
               document.getElementById('role-badge').textContent = isAdmin ? '系統管理員' : '成員';
-              document.getElementById('admin-console-link').classList.toggle('hidden', !isAdmin);
+              toggleAdminBtn.classList.toggle('hidden', !isAdmin);
+              setAdminView(false);
 
               if (mustChangePassword) {
                 openPasswordModal(true);
@@ -591,8 +912,12 @@
         } else {
           currentUser = null;
           isAdmin = false;
+          isAdminView = false;
           mustChangePassword = false;
           myVouchers = [];
+          accountsList = [];
+          allVouchersAdmin = [];
+          toggleAdminBtn.classList.add('hidden');
           pwdModal.classList.add('hidden');
           appView.classList.add('hidden');
           loginView.classList.remove('hidden');
@@ -600,14 +925,13 @@
         }
       });
 
+      // ─── 個人禮券 ────────────────────────────────────────────
       function loadMyVouchers(email) {
         db.collection("vouchers").where("ownerEmail", "==", email).get()
           .then(function (snap) {
             myVouchers = [];
             snap.forEach(function (docSnap) {
-              var d = docSnap.data();
-              d.id = docSnap.id;
-              myVouchers.push(d);
+              var d = docSnap.data(); d.id = docSnap.id; myVouchers.push(d);
             });
             myVouchers.sort(function (a, b) {
               if (Boolean(a.isUsed) !== Boolean(b.isUsed)) return a.isUsed ? 1 : -1;
@@ -695,10 +1019,7 @@
           });
 
           card.querySelector('.redeem-btn').addEventListener('click', function () {
-            if (safeUrl === '#') {
-              alert('此禮券的兌換連結格式無效，請聯繫管理員確認。');
-              return;
-            }
+            if (safeUrl === '#') { alert('此禮券的兌換連結格式無效，請聯繫管理員確認。'); return; }
             openConfirmModal(brandText, nameText, amountNum, safeUrl);
           });
 
@@ -724,11 +1045,8 @@
         document.getElementById('confirm-brand').textContent = brand;
         document.getElementById('confirm-name').textContent = name;
         document.getElementById('confirm-amount').textContent = "面額 NT$ " + Number(amount || 0).toLocaleString();
-        try {
-          document.getElementById('confirm-domain').textContent = "目標網域：" + new URL(url).hostname;
-        } catch (e) {
-          document.getElementById('confirm-domain').textContent = '';
-        }
+        try { document.getElementById('confirm-domain').textContent = "目標網域：" + new URL(url).hostname; }
+        catch (e) { document.getElementById('confirm-domain').textContent = ''; }
         document.getElementById('confirm-link-btn').href = url;
         confirmModal.classList.remove('hidden');
       }
@@ -736,9 +1054,8 @@
       document.getElementById('cancel-confirm-btn').addEventListener('click', closeConfirmModal);
       document.getElementById('confirm-link-btn').addEventListener('click', closeConfirmModal);
 
-      document.getElementById('open-pwd-btn').addEventListener('click', function () {
-        openPasswordModal(false);
-      });
+      // ─── 修改密碼（一般 + 強制） ─────────────────────────────
+      document.getElementById('open-pwd-btn').addEventListener('click', function () { openPasswordModal(false); });
       document.getElementById('cancel-pwd-btn').addEventListener('click', function () {
         if (!mustChangePassword) pwdModal.classList.add('hidden');
       });
@@ -786,6 +1103,477 @@
               : "修改失敗：" + err.message;
           })
           .finally(function () { saveBtn.disabled = false; });
+      });
+
+      // ─── 管理員頁籤切換 ──────────────────────────────────────
+      document.querySelectorAll('.admin-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.dataset.tab;
+          document.querySelectorAll('.admin-tab').forEach(function (t) {
+            var active = t.dataset.tab === target;
+            t.className = active
+              ? 'admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-[#C6A25F] text-[#DFC58E] whitespace-nowrap transition'
+              : 'admin-tab px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+          });
+          document.getElementById('tab-accounts').classList.toggle('hidden', target !== 'accounts');
+          document.getElementById('tab-batch-users').classList.toggle('hidden', target !== 'batch-users');
+          document.getElementById('tab-batch-vouchers').classList.toggle('hidden', target !== 'batch-vouchers');
+          document.getElementById('tab-overview').classList.toggle('hidden', target !== 'overview');
+
+          if (target === 'accounts') loadAccounts();
+          if (target === 'overview') loadAdminOverview();
+        });
+      });
+
+      // ─── 管理員：帳號管理 ────────────────────────────────────
+      function loadAccounts() {
+        if (!isAdmin) return;
+        var tbody = document.getElementById('accounts-tbody');
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
+
+        db.collection("users").get().then(function (snap) {
+          var map = {};
+          snap.forEach(function (d) {
+            var data = d.data();
+            var em = (data.email || '').toLowerCase();
+            if (em) {
+              map[em] = {
+                docId: d.id,
+                email: em,
+                displayName: data.displayName || '',
+                role: data.role || 'user',
+                mustChangePassword: Boolean(data.mustChangePassword)
+              };
+            }
+          });
+          accountsList = Object.keys(map).sort().map(function (k) { return map[k]; });
+          renderAccounts();
+        }).catch(function (err) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
+        });
+      }
+
+      function renderAccounts() {
+        var tbody = document.getElementById('accounts-tbody');
+        tbody.innerHTML = '';
+        if (!accountsList.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">尚無帳號資料。</td></tr>';
+          return;
+        }
+
+        accountsList.forEach(function (acc) {
+          var tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#FAF8F3]';
+          tr.innerHTML =
+            '<td class="px-4 py-3 font-mono text-slate-800">' + escapeHtml(acc.email) + '</td>' +
+            '<td class="px-4 py-3">' +
+              '<div class="flex items-center space-x-2">' +
+                '<input type="text" class="name-input px-2.5 py-1.5 text-xs border border-[#D8D1C2] rounded-md w-36 focus:border-[#C6A25F] focus:outline-none" value="' + escapeHtml(acc.displayName) + '" placeholder="輸入姓名" />' +
+                '<button type="button" class="save-name-btn px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">改名</button>' +
+              '</div>' +
+            '</td>' +
+            '<td class="px-4 py-3 text-center">' +
+              (acc.mustChangePassword
+                ? '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] bg-amber-50 text-amber-800 border border-amber-200 font-medium">登入須強制換碼</span>'
+                : '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] bg-slate-50 text-slate-500 border border-slate-200">正常</span>') +
+            '</td>' +
+            '<td class="px-4 py-3 text-right space-x-2">' +
+              '<button type="button" class="gen-pwd-btn px-3 py-1.5 rounded-md border border-[#C6A25F]/60 text-obsidian hover:bg-[#FAF6EC] font-medium">生成隨機密碼</button>' +
+              '<button type="button" class="manage-vouchers-btn px-3 py-1.5 rounded-md btn-obsidian font-medium">新增/修改禮券</button>' +
+            '</td>';
+
+          tr.querySelector('.save-name-btn').addEventListener('click', function () {
+            var newName = tr.querySelector('.name-input').value.trim();
+            db.collection("users").doc(acc.docId).set({ displayName: newName }, { merge: true }).then(function () {
+              acc.displayName = newName;
+              alert("已更新「" + acc.email + "」的姓名為：" + (newName || '（空白）'));
+            }).catch(function (err) { alert("改名失敗：" + err.message); });
+          });
+
+          tr.querySelector('.gen-pwd-btn').addEventListener('click', async function () {
+            if (!confirm("確定要為「" + acc.email + "」重新生成隨機密碼嗎？\n原本的密碼將會立即失效。")) return;
+            var btn = this;
+            btn.disabled = true;
+            btn.textContent = "處理中...";
+            try {
+              var token = await currentUser.getIdToken();
+              var res = await fetch('/.netlify/functions/reset-password', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({ targetUid: acc.docId })
+              });
+              var data = await res.json();
+              if (!res.ok) throw new Error(data.error || "重設失敗");
+
+              acc.mustChangePassword = true;
+              renderAccounts();
+              document.getElementById('gen-pwd-target-email').textContent = acc.email;
+              document.getElementById('gen-pwd-value').textContent = data.password;
+              document.getElementById('generated-pwd-box').classList.remove('hidden');
+            } catch (err) {
+              alert("重設密碼失敗：" + err.message);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "生成隨機密碼";
+            }
+          });
+
+          tr.querySelector('.manage-vouchers-btn').addEventListener('click', function () {
+            openUserVoucherModal(acc.email);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('reload-accounts-btn').addEventListener('click', loadAccounts);
+      document.getElementById('copy-gen-pwd-btn').addEventListener('click', function () {
+        var val = document.getElementById('gen-pwd-value').textContent;
+        if (!val) return;
+        navigator.clipboard.writeText(val).then(function () {
+          alert("已複製隨機密碼！");
+        }).catch(function () {
+          alert("請手動選取複製密碼：" + val);
+        });
+      });
+
+      // ─── 管理員：單人禮券新增/修改彈窗 ───────────────────────
+      var uvModal = document.getElementById('user-voucher-modal');
+      function resetUvForm() {
+        document.getElementById('uv-editing-id').value = '';
+        document.getElementById('uv-form-title').textContent = '新增禮券給此人員';
+        document.getElementById('uv-cancel-edit-btn').classList.add('hidden');
+        document.getElementById('uv-edit-form').reset();
+      }
+      function openUserVoucherModal(email) {
+        activeVoucherManageEmail = email.toLowerCase();
+        document.getElementById('uv-target-email').textContent = activeVoucherManageEmail;
+        resetUvForm();
+        uvModal.classList.remove('hidden');
+        loadUserVouchersInModal();
+      }
+      document.getElementById('close-uv-modal-btn').addEventListener('click', function () { uvModal.classList.add('hidden'); });
+      document.getElementById('uv-cancel-edit-btn').addEventListener('click', resetUvForm);
+
+      function loadUserVouchersInModal() {
+        var tbody = document.getElementById('uv-list-tbody');
+        tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-400">載入中...</td></tr>';
+        db.collection("vouchers").where("ownerEmail", "==", activeVoucherManageEmail).get().then(function (snap) {
+          var items = [];
+          snap.forEach(function (d) { var x = d.data(); x.id = d.id; items.push(x); });
+          tbody.innerHTML = '';
+          if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-5 text-center text-slate-400">此人員目前尚無禮券。</td></tr>';
+            return;
+          }
+          items.forEach(function (v) {
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td class="px-3 py-2.5">' + escapeHtml(v.brand || '禮券') + '</td>' +
+              '<td class="px-3 py-2.5 font-medium text-obsidian">' + escapeHtml(v.name) + '</td>' +
+              '<td class="px-3 py-2.5 text-right tabular-nums text-[#9A7839]">NT$ ' + Number(v.amount || 0).toLocaleString() + '</td>' +
+              '<td class="px-3 py-2.5 text-center">' + (v.isUsed ? '已標記用完' : '尚未使用') + '</td>' +
+              '<td class="px-3 py-2.5 text-right space-x-2">' +
+                '<button type="button" class="edit-v-btn text-blue-700 hover:underline">修改</button>' +
+                '<button type="button" class="del-v-btn text-red-600 hover:underline">刪除</button>' +
+              '</td>';
+
+            tr.querySelector('.edit-v-btn').addEventListener('click', function () {
+              document.getElementById('uv-editing-id').value = v.id;
+              document.getElementById('uv-form-title').textContent = '修改禮券內容';
+              document.getElementById('uv-cancel-edit-btn').classList.remove('hidden');
+              document.getElementById('uv-brand').value = v.brand || '';
+              document.getElementById('uv-name').value = v.name || '';
+              document.getElementById('uv-amount').value = Number(v.amount || 0);
+              document.getElementById('uv-url').value = v.url || '';
+              document.getElementById('uv-is-used').checked = Boolean(v.isUsed);
+            });
+
+            tr.querySelector('.del-v-btn').addEventListener('click', function () {
+              if (!confirm("確定要刪除此張禮券嗎？")) return;
+              db.collection("vouchers").doc(v.id).delete().then(function () {
+                loadUserVouchersInModal();
+              }).catch(function (err) { alert("刪除失敗：" + err.message); });
+            });
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      document.getElementById('uv-edit-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editingId = document.getElementById('uv-editing-id').value;
+        var safeUrl = sanitizeUrl(document.getElementById('uv-url').value);
+        if (safeUrl === '#') { alert("請輸入有效的 http 或 https 兌換連結。"); return; }
+
+        var payload = {
+          ownerEmail: activeVoucherManageEmail,
+          brand: document.getElementById('uv-brand').value.trim() || '禮券',
+          name: document.getElementById('uv-name').value.trim() || '電子兌換禮券',
+          amount: parseAmount(document.getElementById('uv-amount').value),
+          url: safeUrl,
+          isUsed: document.getElementById('uv-is-used').checked
+        };
+
+        var req = editingId
+          ? db.collection("vouchers").doc(editingId).update(payload)
+          : db.collection("vouchers").add(Object.assign({}, payload, { createdAt: firebase.firestore.FieldValue.serverTimestamp() }));
+
+        req.then(function () {
+          resetUvForm();
+          loadUserVouchersInModal();
+          alert(editingId ? "禮券已更新！" : "已新增禮券！");
+        }).catch(function (err) { alert("儲存失敗：" + err.message); });
+      });
+
+      // ─── 管理員：批次新增帳號 ────────────────────────────────
+      document.getElementById('download-user-template-btn').addEventListener('click', function () {
+        var ws = XLSX.utils.json_to_sheet([
+          { email: 'member1@gmail.com', name: '王小明', password: '' },
+          { email: 'member2@gmail.com', name: '陳雅婷', password: '' }
+        ]);
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '帳號名單範本');
+        XLSX.writeFile(wb, '批次新增帳號範本.xlsx');
+      });
+
+      document.getElementById('batch-create-users-btn').addEventListener('click', async function () {
+        if (!isAdmin) return;
+        var btn = document.getElementById('batch-create-users-btn');
+        var statusEl = document.getElementById('batch-users-status');
+        var rawText = document.getElementById('batch-users-text').value.trim();
+        var fileInput = document.getElementById('batch-users-file');
+        var candidates = [];
+
+        if (rawText) {
+          rawText.split(/\r?\n/).forEach(function (line) {
+            var t = line.trim();
+            if (!t) return;
+            var p = t.split(/[\t,，]+/).map(function (x) { return x.trim(); });
+            candidates.push({ email: (p[0] || '').toLowerCase(), name: p[1] || '', password: p[2] || '' });
+          });
+        }
+        if (fileInput.files.length > 0) {
+          try {
+            var rows = await readSpreadsheetFile(fileInput.files[0]);
+            rows.forEach(function (r) {
+              var em = getField(r, ['email', 'ownerEmail', '信箱', '帳號', 'Gmail']).toLowerCase();
+              if (em) candidates.push({
+                email: em,
+                name: getField(r, ['name', 'displayName', '姓名', '名稱']),
+                password: getField(r, ['password', 'pwd', '密碼', '初始密碼'])
+              });
+            });
+          } catch (err) { statusEl.textContent = "讀取檔案失敗：" + err.message; return; }
+        }
+
+        var seen = {};
+        var entries = candidates.filter(function (c) {
+          if (!c.email || seen[c.email]) return false;
+          seen[c.email] = true;
+          return true;
+        });
+        if (!entries.length) { statusEl.textContent = "請先貼上 Email 名單或選擇檔案。"; return; }
+
+        btn.disabled = true;
+        lastCreatedUsers = [];
+        var tbody = document.getElementById('batch-users-tbody');
+        tbody.innerHTML = '';
+        document.getElementById('batch-users-result-wrap').classList.remove('hidden');
+
+        try { await secondaryAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) {}
+
+        var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        var okCount = 0;
+
+        for (var i = 0; i < entries.length; i++) {
+          var entry = entries[i];
+          statusEl.textContent = "處理中 " + (i + 1) + " / " + entries.length + "：" + entry.email;
+          var rec = { email: entry.email, name: entry.name, password: '', status: '', tone: 'slate' };
+
+          if (!emailRegex.test(entry.email)) {
+            rec.status = 'Email 格式錯誤'; rec.tone = 'red';
+          } else if (entry.password && validatePasswordPolicy(entry.password)) {
+            rec.status = validatePasswordPolicy(entry.password); rec.tone = 'red';
+          } else {
+            var isGenerated = !entry.password;
+            var finalPwd = isGenerated ? generateStrongRandomPassword(14) : entry.password;
+            try {
+              var cred = await secondaryAuth.createUserWithEmailAndPassword(entry.email, finalPwd);
+              try {
+                await db.collection("users").doc(cred.user.uid).set({
+                  email: entry.email,
+                  displayName: entry.name || '',
+                  role: 'user',
+                  mustChangePassword: isGenerated,
+                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+              } catch (e) {}
+              rec.password = finalPwd;
+              rec.status = isGenerated ? '建立成功（登入須強制換碼）' : '建立成功';
+              rec.tone = 'emerald';
+              okCount++;
+            } catch (err) {
+              var code = err && err.code ? err.code : '';
+              if (code === 'auth/email-already-in-use') { rec.status = '帳號已存在（略過）'; rec.tone = 'amber'; }
+              else { rec.status = '建立失敗（' + (code || err.message) + '）'; rec.tone = 'red'; }
+            } finally {
+              if (secondaryAuth.currentUser) { try { await secondaryAuth.signOut(); } catch (e) {} }
+            }
+          }
+
+          lastCreatedUsers.push(rec);
+          var badgeCls = rec.tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : rec.tone === 'amber' ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : 'bg-red-50 text-red-700 border-red-200';
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="px-4 py-2.5 font-mono text-slate-800">' + escapeHtml(rec.email) + '</td>' +
+            '<td class="px-4 py-2.5 text-slate-600">' + escapeHtml(rec.name || '—') + '</td>' +
+            '<td class="px-4 py-2.5 font-mono font-semibold text-obsidian">' + escapeHtml(rec.password || '—') + '</td>' +
+            '<td class="px-4 py-2.5"><span class="inline-block px-2 py-0.5 rounded border text-[11px] ' + badgeCls + '">' + escapeHtml(rec.status) + '</span></td>';
+          tbody.appendChild(tr);
+        }
+
+        statusEl.textContent = "完成！共建立 " + okCount + " 個新帳號。";
+        btn.disabled = false;
+        fileInput.value = '';
+        loadAccounts();
+      });
+
+      function getExportUsers() {
+        return lastCreatedUsers.map(function (u) {
+          return { '帳號 (Email)': u.email, '姓名': u.name, '初始密碼': u.password, '狀態說明': u.status };
+        });
+      }
+      document.getElementById('export-users-xlsx-btn').addEventListener('click', function () {
+        if (!lastCreatedUsers.length) return;
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getExportUsers()), '帳號與初始密碼');
+        XLSX.writeFile(wb, '帳號與初始密碼總表_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+      });
+      document.getElementById('copy-users-result-btn').addEventListener('click', function () {
+        if (!lastCreatedUsers.length) return;
+        var lines = ['帳號(Email)\t姓名\t初始密碼\t狀態'];
+        lastCreatedUsers.forEach(function (u) { lines.push(u.email + '\t' + u.name + '\t' + u.password + '\t' + u.status); });
+        navigator.clipboard.writeText(lines.join('\n')).then(function () { alert('已複製到剪貼簿！'); });
+      });
+
+      // ─── 管理員：批次匯入禮券與總覽 ──────────────────────────
+      document.getElementById('download-voucher-template-btn').addEventListener('click', function () {
+        var ws = XLSX.utils.json_to_sheet([
+          { ownerEmail: 'member1@gmail.com', brand: '7-ELEVEN', name: '統一超商數位商品禮券', amount: 500, url: 'https://example.com/voucher/abc' }
+        ]);
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '禮券匯入範本');
+        XLSX.writeFile(wb, '批次匯入禮券範本.xlsx');
+      });
+
+      document.getElementById('batch-upload-vouchers-btn').addEventListener('click', async function () {
+        if (!isAdmin) return;
+        var fileInput = document.getElementById('excel-upload');
+        var statusEl = document.getElementById('upload-status');
+        var btn = document.getElementById('batch-upload-vouchers-btn');
+        if (!fileInput.files.length) { statusEl.textContent = "請先選擇 Excel 或 CSV 檔案。"; return; }
+
+        btn.disabled = true;
+        try {
+          var rows = await readSpreadsheetFile(fileInput.files[0]);
+          var ok = 0, skip = 0;
+          statusEl.textContent = "解析到 " + rows.length + " 筆資料，匯入中...";
+          for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var ownerEmail = getField(row, ['ownerEmail', 'email', '收件人', '信箱']).toLowerCase();
+            var safeUrl = sanitizeUrl(getField(row, ['url', 'link', '連結', '兌換連結']));
+            if (!ownerEmail || safeUrl === '#') { skip++; continue; }
+            await db.collection("vouchers").add({
+              ownerEmail: ownerEmail,
+              brand: getField(row, ['brand', '品牌']) || '禮券',
+              name: getField(row, ['name', '禮券名稱', '品名']) || '電子兌換禮券',
+              amount: parseAmount(getField(row, ['amount', '面額', '金額'])),
+              url: safeUrl,
+              isUsed: false,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            ok++;
+          }
+          statusEl.textContent = "匯入完成！成功新增 " + ok + " 張禮券" + (skip ? "（略過 " + skip + " 筆）" : "") + "。";
+          fileInput.value = '';
+        } catch (err) {
+          statusEl.textContent = "匯入失敗：" + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      function loadAdminOverview() {
+        if (!isAdmin) return;
+        var tbody = document.getElementById('admin-vouchers-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
+        db.collection("vouchers").get().then(function (snap) {
+          allVouchersAdmin = [];
+          snap.forEach(function (docSnap) {
+            var d = docSnap.data(); d.id = docSnap.id; allVouchersAdmin.push(d);
+          });
+          allVouchersAdmin.sort(function (a, b) { return (a.ownerEmail || '').localeCompare(b.ownerEmail || ''); });
+          renderAdminOverview();
+        }).catch(function (err) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
+        });
+      }
+
+      function renderAdminOverview() {
+        var kw = document.getElementById('admin-search-input').value.trim().toLowerCase();
+        var filtered = allVouchersAdmin.filter(function (v) {
+          if (!kw) return true;
+          return (v.ownerEmail || '').toLowerCase().indexOf(kw) !== -1 ||
+                 (v.brand || '').toLowerCase().indexOf(kw) !== -1 ||
+                 (v.name || '').toLowerCase().indexOf(kw) !== -1;
+        });
+        var tbody = document.getElementById('admin-vouchers-tbody');
+        tbody.innerHTML = '';
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">查無符合條件的禮券。</td></tr>';
+        } else {
+          filtered.forEach(function (v) {
+            var tr = document.createElement('tr');
+            tr.className = 'hover:bg-[#FAF8F3]';
+            tr.innerHTML =
+              '<td class="px-4 py-2.5 font-mono text-slate-700">' + escapeHtml(v.ownerEmail) + '</td>' +
+              '<td class="px-4 py-2.5 text-slate-600">' + escapeHtml(v.brand || '禮券') + '</td>' +
+              '<td class="px-4 py-2.5 text-obsidian font-medium">' + escapeHtml(v.name) + '</td>' +
+              '<td class="px-4 py-2.5 text-right tabular-nums font-medium text-[#9A7839]">NT$ ' + Number(v.amount || 0).toLocaleString() + '</td>' +
+              '<td class="px-4 py-2.5 text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] border ' + (v.isUsed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200') + '">' + (v.isUsed ? '已標記用完' : '尚未使用') + '</span></td>' +
+              '<td class="px-4 py-2.5 text-right"><button type="button" class="del-btn text-red-600 hover:underline text-[11px]">刪除</button></td>';
+            tr.querySelector('.del-btn').addEventListener('click', function () {
+              if (!confirm("確定要刪除「" + v.ownerEmail + "」的「" + v.name + "」嗎？")) return;
+              db.collection("vouchers").doc(v.id).delete().then(function () {
+                allVouchersAdmin = allVouchersAdmin.filter(function (item) { return item.id !== v.id; });
+                renderAdminOverview();
+              }).catch(function (err) { alert("刪除失敗：" + err.message); });
+            });
+            tbody.appendChild(tr);
+          });
+        }
+        var sumAmt = filtered.reduce(function (s, v) { return s + Number(v.amount || 0); }, 0);
+        var usedCnt = filtered.filter(function (v) { return v.isUsed; }).length;
+        document.getElementById('admin-overview-summary').textContent =
+          "顯示 " + filtered.length + " 張禮券｜總面額 NT$ " + sumAmt.toLocaleString() + "｜已標記用完 " + usedCnt + " 張";
+      }
+
+      document.getElementById('admin-search-input').addEventListener('input', renderAdminOverview);
+      document.getElementById('admin-refresh-btn').addEventListener('click', loadAdminOverview);
+      document.getElementById('admin-export-vouchers-btn').addEventListener('click', function () {
+        if (!allVouchersAdmin.length) { alert('目前尚無可匯出的禮券資料。'); return; }
+        var rows = allVouchersAdmin.map(function (v) {
+          return { '收件人 (Email)': v.ownerEmail, '品牌': v.brand, '禮券名稱': v.name, '面額': Number(v.amount || 0), '使用狀態': v.isUsed ? '已標記用完' : '尚未使用', '兌換連結': v.url };
+        });
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '禮券發放總覽');
+        XLSX.writeFile(wb, '禮券發放總覽_' + new Date().toISOString().slice(0, 10) + '.xlsx');
       });
     });
   </script>
