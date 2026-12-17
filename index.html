@@ -251,7 +251,7 @@
 
     <!-- 頂部導覽列 -->
     <header class="bg-obsidian text-white border-b border-[#C6A25F]/25 sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex justify-between items-center gap-2">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex justify-between items-center gap-2 relative">
         <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
           <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-md border border-[#C6A25F]/60 bg-[#C6A25F]/10 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#DFC58E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -270,18 +270,45 @@
             <span class="w-1.5 h-1.5 rounded-full bg-[#C6A25F]"></span>
             <span id="nav-user-email" class="truncate max-w-[190px]"></span>
           </div>
-          <!-- 僅系統管理員可見的同頁切換按鈕 -->
+
+          <!-- 桌機版顯示：管理者控制台 & 改密碼 -->
           <button type="button" id="toggle-admin-view-btn"
-            class="hidden text-xs sm:text-sm px-3 py-1.5 rounded-md bg-[#C6A25F]/15 border border-[#C6A25F]/50 text-[#DFC58E] hover:bg-[#C6A25F]/25 transition tracking-wide">
+            class="hidden sm:inline-flex items-center text-xs sm:text-sm px-3 py-1.5 rounded-md bg-[#C6A25F]/15 border border-[#C6A25F]/50 text-[#DFC58E] hover:bg-[#C6A25F]/25 transition tracking-wide">
             管理者控制台
           </button>
           <button type="button" id="open-pwd-btn"
-            class="text-xs sm:text-sm text-slate-200 hover:text-[#DFC58E] transition tracking-wide flex items-center space-x-1 px-2 py-1.5">
+            class="hidden sm:flex text-xs sm:text-sm text-slate-200 hover:text-[#DFC58E] transition tracking-wide items-center space-x-1 px-2 py-1.5">
             <svg class="w-4 h-4 text-[#C6A25F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
             <span>改密碼</span>
           </button>
+
+          <!-- 手機版摺疊選單按鈕（收納 改密碼 與 管理者控制台/返回我的禮券） -->
+          <div class="relative sm:hidden">
+            <button type="button" id="mobile-menu-btn" aria-label="功能選單"
+              class="px-2.5 py-1.5 rounded-md border border-white/20 text-slate-200 hover:text-[#DFC58E] hover:border-[#C6A25F]/50 transition flex items-center space-x-1 text-xs">
+              <svg class="w-4 h-4 text-[#C6A25F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>選單</span>
+            </button>
+            <div id="mobile-menu-dropdown" class="hidden absolute right-0 mt-2 w-44 rounded-xl bg-[#111D33] border border-[#C6A25F]/40 shadow-2xl py-1.5 z-40">
+              <button type="button" id="mobile-toggle-admin-btn"
+                class="hidden w-full text-left px-4 py-2.5 text-xs text-[#DFC58E] hover:bg-white/10 transition flex items-center space-x-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#C6A25F]"></span>
+                <span id="mobile-toggle-admin-text">管理者控制台</span>
+              </button>
+              <button type="button" id="mobile-open-pwd-btn"
+                class="w-full text-left px-4 py-2.5 text-xs text-slate-200 hover:bg-white/10 transition flex items-center space-x-2">
+                <svg class="w-3.5 h-3.5 text-[#C6A25F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span>改密碼</span>
+              </button>
+            </div>
+          </div>
+
           <button type="button" id="logout-btn"
             class="text-xs sm:text-sm px-3 py-1.5 rounded-md border border-[#C6A25F]/40 text-[#DFC58E] hover:bg-[#C6A25F]/15 transition tracking-wide">
             登出
@@ -374,9 +401,15 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-editorial text-xl font-semibold text-obsidian">已建檔帳號列表</h3>
-            <p class="text-xs text-slate-500 mt-0.5">可修改姓名、重新生成隨機密碼供複製（舊密碼將立即失效，且登入後須強制換碼），或新增／修改該人員的禮券。</p>
+            <p class="text-xs text-slate-500 mt-0.5">可修改姓名、重新生成隨機密碼供複製（舊密碼將立即失效，且登入後須強制換碼）、批次刪除帳號，或新增／修改該人員的禮券。</p>
           </div>
-          <button type="button" id="reload-accounts-btn" class="self-start sm:self-auto text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新載入列表</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="batch-delete-accounts-btn" disabled
+              class="text-xs px-3.5 py-2 rounded-lg border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 font-medium disabled:opacity-45 disabled:cursor-not-allowed transition">
+              批次刪除已選帳號 (<span id="selected-accounts-count">0</span>)
+            </button>
+            <button type="button" id="reload-accounts-btn" class="text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新載入列表</button>
+          </div>
         </div>
 
         <div id="generated-pwd-box" class="hidden rounded-xl border border-[#C6A25F]/50 bg-[#FAF6EC] p-4 sm:p-5 space-y-2">
@@ -394,6 +427,9 @@
           <table class="min-w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-[#FAF8F3] text-slate-600 uppercase tracking-wider border-b border-[#E6E0D3]">
               <tr>
+                <th class="px-4 py-3 w-10 text-center">
+                  <input type="checkbox" id="select-all-accounts" class="rounded border-slate-300 cursor-pointer" title="全選可刪除帳號" />
+                </th>
                 <th class="px-4 py-3 font-semibold">Email 帳號</th>
                 <th class="px-4 py-3 font-semibold">姓名</th>
                 <th class="px-4 py-3 font-semibold text-center">強制換碼狀態</th>
@@ -401,7 +437,7 @@
               </tr>
             </thead>
             <tbody id="accounts-tbody" class="divide-y divide-[#EFECE4] bg-white">
-              <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">載入帳號中...</td></tr>
+              <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">載入帳號中...</td></tr>
             </tbody>
           </table>
         </div>
@@ -470,7 +506,7 @@ member2@gmail.com, 陳雅婷"
           <div class="space-y-1">
             <p class="font-semibold text-obsidian">試算表欄位說明</p>
             <p class="text-xs leading-relaxed">
-              第一列標題需包含：<code class="bg-white px-1 rounded border">ownerEmail</code>、<code class="bg-white px-1 rounded border">brand</code>、<code class="bg-white px-1 rounded border">name</code>、<code class="bg-white px-1 rounded border">amount</code>、<code class="bg-white px-1 rounded border">url</code>。
+              第一列標題需包含：<code class="bg-white px-1 rounded border">ownerEmail</code>、<code class="bg-white px-1 rounded border">amount</code>、<code class="bg-white px-1 rounded border">url</code>（<code class="bg-white px-1 rounded border">brand</code> 與 <code class="bg-white px-1 rounded border">name</code> 為選填，留白將自動帶入系統預設名稱）。
             </p>
           </div>
           <button type="button" id="download-voucher-template-btn" class="shrink-0 self-start text-xs font-medium px-3.5 py-2 rounded-lg border border-[#C6A25F]/60 text-obsidian hover:bg-[#C6A25F]/10 transition whitespace-nowrap">下載範本 (.xlsx)</button>
@@ -486,12 +522,16 @@ member2@gmail.com, 陳雅婷"
 
       <!-- 頁籤 4：全部禮券總覽 -->
       <section id="tab-overview" class="hidden bg-white rounded-2xl border border-[#E6E0D3] p-5 sm:p-8 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <input type="text" id="admin-search-input" placeholder="搜尋 Email、品牌或禮券名稱..."
-            class="w-full sm:w-80 px-4 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
-          <div class="flex items-center gap-2">
-            <button type="button" id="admin-refresh-btn" class="flex-1 sm:flex-none text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新整理</button>
-            <button type="button" id="admin-export-vouchers-btn" class="flex-1 sm:flex-none text-xs px-3.5 py-2 rounded-lg btn-obsidian font-medium">匯出總表 (.xlsx)</button>
+            class="w-full lg:w-80 px-4 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="batch-delete-vouchers-btn" disabled
+              class="text-xs px-3.5 py-2 rounded-lg border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 font-medium disabled:opacity-45 disabled:cursor-not-allowed transition">
+              批次刪除已選禮券 (<span id="selected-vouchers-count">0</span>)
+            </button>
+            <button type="button" id="admin-refresh-btn" class="text-xs px-3.5 py-2 rounded-lg border border-[#D8D1C2] text-slate-700 hover:bg-[#FAF8F3] font-medium">重新整理</button>
+            <button type="button" id="admin-export-vouchers-btn" class="text-xs px-3.5 py-2 rounded-lg btn-obsidian font-medium">匯出總表 (.xlsx)</button>
           </div>
         </div>
 
@@ -499,6 +539,9 @@ member2@gmail.com, 陳雅婷"
           <table class="min-w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-[#FAF8F3] text-slate-600 uppercase tracking-wider border-b border-[#E6E0D3]">
               <tr>
+                <th class="px-4 py-3 w-10 text-center">
+                  <input type="checkbox" id="select-all-vouchers" class="rounded border-slate-300 cursor-pointer" title="全選目前顯示禮券" />
+                </th>
                 <th class="px-4 py-3 font-semibold">收件人 (Email)</th>
                 <th class="px-4 py-3 font-semibold">品牌</th>
                 <th class="px-4 py-3 font-semibold">禮券名稱</th>
@@ -508,7 +551,7 @@ member2@gmail.com, 陳雅婷"
               </tr>
             </thead>
             <tbody id="admin-vouchers-tbody" class="divide-y divide-[#EFECE4] bg-white">
-              <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>
+              <tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>
             </tbody>
           </table>
         </div>
@@ -595,13 +638,13 @@ member2@gmail.com, 陳雅婷"
         <input type="hidden" id="uv-editing-id" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="uv-brand" class="block text-xs font-medium text-slate-700 mb-1">品牌名稱</label>
-            <input type="text" id="uv-brand" required placeholder="例如：星巴克"
+            <label for="uv-brand" class="block text-xs font-medium text-slate-700 mb-1">品牌名稱（選填）</label>
+            <input type="text" id="uv-brand" placeholder="留白預設：禮券"
               class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
           </div>
           <div>
-            <label for="uv-name" class="block text-xs font-medium text-slate-700 mb-1">禮券名稱</label>
-            <input type="text" id="uv-name" required placeholder="例如：飲料即享券"
+            <label for="uv-name" class="block text-xs font-medium text-slate-700 mb-1">禮券名稱（選填）</label>
+            <input type="text" id="uv-name" placeholder="留白預設：電子兌換禮券"
               class="w-full px-3 py-2 text-sm border border-[#D8D1C2] rounded-lg focus:border-[#C6A25F] focus:outline-none" />
           </div>
           <div>
@@ -640,6 +683,23 @@ member2@gmail.com, 陳雅婷"
             <tbody id="uv-list-tbody" class="divide-y divide-[#EFECE4] bg-white"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 D：閒置 25 分鐘登出提醒 -->
+  <div id="idle-modal" class="hidden fixed inset-0 bg-obsidian/75 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-[#FCFBF8] rounded-2xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-[#C6A25F]/45 fade-in space-y-4">
+      <div class="flex items-center space-x-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <h4 class="font-editorial text-xl font-semibold text-obsidian tracking-wide">即將自動登出提醒</h4>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        您已有一段時間未操作本系統，基於帳號安全，將於 <strong id="idle-countdown-text" class="text-amber-700 tabular-nums">5 分 0 秒</strong> 後自動登出。
+      </p>
+      <div class="flex justify-end space-x-3 pt-1">
+        <button type="button" id="idle-logout-now-btn" class="px-4 py-2 text-xs sm:text-sm text-slate-600 hover:bg-slate-200/60 rounded-lg transition">立即登出</button>
+        <button type="button" id="idle-stay-btn" class="px-5 py-2 text-xs sm:text-sm btn-gold rounded-lg font-semibold tracking-wide">繼續使用</button>
       </div>
     </div>
   </div>
@@ -707,6 +767,96 @@ member2@gmail.com, 陳雅婷"
       var allVouchersAdmin = [];
       var lastCreatedUsers = [];
       var activeVoucherManageEmail = '';
+      var selectedAccountUids = {};
+      var selectedVoucherIds = {};
+
+      // ─── 閒置自動登出機制（25 分鐘提醒、30 分鐘自動登出） ────
+      var IDLE_WARN_MS = 25 * 60 * 1000;
+      var IDLE_LOGOUT_MS = 30 * 60 * 1000;
+      var lastActivityAt = Date.now();
+      var idleTimerId = null;
+      var idleModal = document.getElementById('idle-modal');
+      var idleCountdownEl = document.getElementById('idle-countdown-text');
+
+      function resetIdleActivity() {
+        if (!currentUser) return;
+        lastActivityAt = Date.now();
+        if (!idleModal.classList.contains('hidden')) {
+          idleModal.classList.add('hidden');
+        }
+      }
+
+      ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach(function (evtName) {
+        window.addEventListener(evtName, function () {
+          // 若尚未跳出提醒視窗，任何操作都自動重置閒置計時
+          if (currentUser && idleModal.classList.contains('hidden')) {
+            lastActivityAt = Date.now();
+          }
+        }, { passive: true });
+      });
+
+      function startIdleMonitor() {
+        stopIdleMonitor();
+        lastActivityAt = Date.now();
+        idleTimerId = setInterval(function () {
+          if (!currentUser) return;
+          var elapsed = Date.now() - lastActivityAt;
+          if (elapsed >= IDLE_LOGOUT_MS) {
+            stopIdleMonitor();
+            idleModal.classList.add('hidden');
+            auth.signOut().then(function () {
+              showLoginError("您已超過 30 分鐘未操作，系統已自動登出以確保安全。");
+            });
+          } else if (elapsed >= IDLE_WARN_MS) {
+            var remainSec = Math.max(0, Math.ceil((IDLE_LOGOUT_MS - elapsed) / 1000));
+            var mins = Math.floor(remainSec / 60);
+            var secs = remainSec % 60;
+            idleCountdownEl.textContent = mins + " 分 " + secs + " 秒";
+            idleModal.classList.remove('hidden');
+          }
+        }, 1000);
+      }
+
+      function stopIdleMonitor() {
+        if (idleTimerId) {
+          clearInterval(idleTimerId);
+          idleTimerId = null;
+        }
+        idleModal.classList.add('hidden');
+      }
+
+      document.getElementById('idle-stay-btn').addEventListener('click', resetIdleActivity);
+      document.getElementById('idle-logout-now-btn').addEventListener('click', function () {
+        stopIdleMonitor();
+        auth.signOut();
+      });
+      idleModal.addEventListener('click', function (e) {
+        if (e.target === idleModal) resetIdleActivity();
+      });
+
+      // ─── 手機版摺疊選單 ──────────────────────────────────────
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenuDropdown = document.getElementById('mobile-menu-dropdown');
+      var mobileToggleAdminBtn = document.getElementById('mobile-toggle-admin-btn');
+      var mobileToggleAdminText = document.getElementById('mobile-toggle-admin-text');
+
+      mobileMenuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        mobileMenuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', function (e) {
+        if (!mobileMenuDropdown.classList.contains('hidden') && !mobileMenuDropdown.contains(e.target) && e.target !== mobileMenuBtn) {
+          mobileMenuDropdown.classList.add('hidden');
+        }
+      });
+      mobileToggleAdminBtn.addEventListener('click', function () {
+        mobileMenuDropdown.classList.add('hidden');
+        setAdminView(!isAdminView);
+      });
+      document.getElementById('mobile-open-pwd-btn').addEventListener('click', function () {
+        mobileMenuDropdown.classList.add('hidden');
+        openPasswordModal(false);
+      });
 
       // ─── 工具函式 ────────────────────────────────────────────
       function validatePasswordPolicy(pwd) {
@@ -802,12 +952,27 @@ member2@gmail.com, 陳雅婷"
       var adminWorkspace = document.getElementById('admin-workspace');
       var toggleAdminBtn = document.getElementById('toggle-admin-view-btn');
 
+      function updateAdminToggleVisibility() {
+        if (isAdmin) {
+          toggleAdminBtn.classList.remove('hidden');
+          toggleAdminBtn.classList.add('hidden', 'sm:inline-flex');
+          mobileToggleAdminBtn.classList.remove('hidden');
+        } else {
+          toggleAdminBtn.classList.add('hidden');
+          toggleAdminBtn.classList.remove('sm:inline-flex');
+          mobileToggleAdminBtn.classList.add('hidden');
+        }
+      }
+
       function setAdminView(showAdmin) {
         if (showAdmin && !isAdmin) return;
         isAdminView = Boolean(showAdmin);
         voucherWorkspace.classList.toggle('hidden', isAdminView);
         adminWorkspace.classList.toggle('hidden', !isAdminView);
-        toggleAdminBtn.textContent = isAdminView ? '返回我的禮券' : '管理者控制台';
+
+        var labelText = isAdminView ? '返回我的禮券' : '管理者控制台';
+        toggleAdminBtn.textContent = labelText;
+        mobileToggleAdminText.textContent = labelText;
         document.getElementById('header-subtitle').textContent = isAdminView ? 'Admin Console' : 'Voucher Center';
         document.getElementById('header-title').textContent = isAdminView ? '管理者控制台' : '禮券發放與兌換中心';
 
@@ -858,6 +1023,7 @@ member2@gmail.com, 陳雅婷"
       });
 
       document.getElementById('logout-btn').addEventListener('click', function () {
+        stopIdleMonitor();
         auth.signOut();
       });
 
@@ -884,6 +1050,7 @@ member2@gmail.com, 陳雅婷"
           loginView.classList.add('hidden');
           appView.classList.remove('hidden');
           document.body.style.backgroundColor = '#F6F4EF';
+          startIdleMonitor();
 
           var emailLower = (user.email || '').toLowerCase();
           document.getElementById('nav-user-email').textContent = emailLower;
@@ -907,7 +1074,7 @@ member2@gmail.com, 陳雅婷"
             .finally(function () {
               document.getElementById('greeting-name').textContent = displayName;
               document.getElementById('role-badge').textContent = isAdmin ? '系統管理員' : '成員';
-              toggleAdminBtn.classList.toggle('hidden', !isAdmin);
+              updateAdminToggleVisibility();
               setAdminView(false);
 
               if (mustChangePassword) {
@@ -917,6 +1084,7 @@ member2@gmail.com, 陳雅婷"
               }
             });
         } else {
+          stopIdleMonitor();
           currentUser = null;
           isAdmin = false;
           isAdminView = false;
@@ -924,8 +1092,13 @@ member2@gmail.com, 陳雅婷"
           myVouchers = [];
           accountsList = [];
           allVouchersAdmin = [];
-          toggleAdminBtn.classList.add('hidden');
+          selectedAccountUids = {};
+          selectedVoucherIds = {};
+          updateAdminToggleVisibility();
+          mobileMenuDropdown.classList.add('hidden');
           pwdModal.classList.add('hidden');
+          confirmModal.classList.add('hidden');
+          uvModal.classList.add('hidden');
           appView.classList.add('hidden');
           loginView.classList.remove('hidden');
           document.body.style.backgroundColor = '#0B1220';
@@ -1060,11 +1233,19 @@ member2@gmail.com, 陳雅婷"
       function closeConfirmModal() { confirmModal.classList.add('hidden'); }
       document.getElementById('cancel-confirm-btn').addEventListener('click', closeConfirmModal);
       document.getElementById('confirm-link-btn').addEventListener('click', closeConfirmModal);
+      confirmModal.addEventListener('click', function (e) {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
 
       // ─── 修改密碼（一般 + 強制） ─────────────────────────────
       document.getElementById('open-pwd-btn').addEventListener('click', function () { openPasswordModal(false); });
       document.getElementById('cancel-pwd-btn').addEventListener('click', function () {
         if (!mustChangePassword) pwdModal.classList.add('hidden');
+      });
+      pwdModal.addEventListener('click', function (e) {
+        if (e.target === pwdModal && !mustChangePassword) {
+          pwdModal.classList.add('hidden');
+        }
       });
 
       pwdForm.addEventListener('submit', function (e) {
@@ -1132,11 +1313,64 @@ member2@gmail.com, 陳雅婷"
         });
       });
 
-      // ─── 管理員：帳號管理 ────────────────────────────────────
+      // ─── 管理員：帳號管理與批次刪除 ──────────────────────────
+      var selectAllAccountsEl = document.getElementById('select-all-accounts');
+      var batchDeleteAccountsBtn = document.getElementById('batch-delete-accounts-btn');
+      var selectedAccountsCountEl = document.getElementById('selected-accounts-count');
+
+      function updateAccountSelectionUI() {
+        var count = Object.keys(selectedAccountUids).length;
+        selectedAccountsCountEl.textContent = count;
+        batchDeleteAccountsBtn.disabled = count === 0;
+        var deletable = accountsList.filter(function (a) { return currentUser && a.docId !== currentUser.uid; });
+        selectAllAccountsEl.checked = deletable.length > 0 && count === deletable.length;
+      }
+
+      selectAllAccountsEl.addEventListener('change', function () {
+        selectedAccountUids = {};
+        if (selectAllAccountsEl.checked) {
+          accountsList.forEach(function (a) {
+            if (currentUser && a.docId !== currentUser.uid) {
+              selectedAccountUids[a.docId] = true;
+            }
+          });
+        }
+        renderAccounts();
+      });
+
+      batchDeleteAccountsBtn.addEventListener('click', async function () {
+        var uids = Object.keys(selectedAccountUids);
+        if (!uids.length) return;
+        if (!confirm("確定要永久刪除已勾選的 " + uids.length + " 個帳號嗎？\n刪除後這些帳號將無法再登入系統。")) return;
+
+        batchDeleteAccountsBtn.disabled = true;
+        try {
+          var token = await currentUser.getIdToken();
+          var res = await fetch('/.netlify/functions/delete-users', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ uids: uids })
+          });
+          var data = await res.json();
+          if (!res.ok) throw new Error(data.error || "批次刪除失敗");
+
+          alert("已成功刪除 " + data.deletedCount + " 個帳號" + (data.errors && data.errors.length ? "（失敗 " + data.errors.length + " 筆）" : "") + "。");
+          selectedAccountUids = {};
+          loadAccounts();
+        } catch (err) {
+          alert("批次刪除失敗：" + err.message);
+          updateAccountSelectionUI();
+        }
+      });
+
       function loadAccounts() {
         if (!isAdmin) return;
+        selectedAccountUids = {};
         var tbody = document.getElementById('accounts-tbody');
-        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
 
         db.collection("users").get().then(function (snap) {
           var map = {};
@@ -1156,7 +1390,7 @@ member2@gmail.com, 陳雅婷"
           accountsList = Object.keys(map).sort().map(function (k) { return map[k]; });
           renderAccounts();
         }).catch(function (err) {
-          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
         });
       }
 
@@ -1164,15 +1398,24 @@ member2@gmail.com, 陳雅婷"
         var tbody = document.getElementById('accounts-tbody');
         tbody.innerHTML = '';
         if (!accountsList.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">尚無帳號資料。</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">尚無帳號資料。</td></tr>';
+          updateAccountSelectionUI();
           return;
         }
 
         accountsList.forEach(function (acc) {
+          var isSelf = currentUser && acc.docId === currentUser.uid;
           var tr = document.createElement('tr');
           tr.className = 'hover:bg-[#FAF8F3]';
           tr.innerHTML =
-            '<td class="px-4 py-3 font-mono text-slate-800">' + escapeHtml(acc.email) + '</td>' +
+            '<td class="px-4 py-3 text-center">' +
+              '<input type="checkbox" class="acc-select-cb rounded border-slate-300 ' + (isSelf ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer') + '" ' +
+                (selectedAccountUids[acc.docId] ? 'checked ' : '') + (isSelf ? 'disabled title="不可刪除目前登入帳號"' : '') + ' />' +
+            '</td>' +
+            '<td class="px-4 py-3 font-mono text-slate-800">' +
+              escapeHtml(acc.email) +
+              (acc.role === 'admin' ? ' <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[#FAF6EC] text-[#9A7839] border border-[#C6A25F]/40 font-sans">管理員</span>' : '') +
+            '</td>' +
             '<td class="px-4 py-3">' +
               '<div class="flex items-center space-x-2">' +
                 '<input type="text" class="name-input px-2.5 py-1.5 text-xs border border-[#D8D1C2] rounded-md w-36 focus:border-[#C6A25F] focus:outline-none" value="' + escapeHtml(acc.displayName) + '" placeholder="輸入姓名" />' +
@@ -1188,6 +1431,15 @@ member2@gmail.com, 陳雅婷"
               '<button type="button" class="gen-pwd-btn px-3 py-1.5 rounded-md border border-[#C6A25F]/60 text-obsidian hover:bg-[#FAF6EC] font-medium">生成隨機密碼</button>' +
               '<button type="button" class="manage-vouchers-btn px-3 py-1.5 rounded-md btn-obsidian font-medium">新增/修改禮券</button>' +
             '</td>';
+
+          var cb = tr.querySelector('.acc-select-cb');
+          if (!isSelf) {
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedAccountUids[acc.docId] = true;
+              else delete selectedAccountUids[acc.docId];
+              updateAccountSelectionUI();
+            });
+          }
 
           tr.querySelector('.save-name-btn').addEventListener('click', function () {
             var newName = tr.querySelector('.name-input').value.trim();
@@ -1234,6 +1486,7 @@ member2@gmail.com, 陳雅婷"
 
           tbody.appendChild(tr);
         });
+        updateAccountSelectionUI();
       }
 
       document.getElementById('reload-accounts-btn').addEventListener('click', loadAccounts);
@@ -1263,6 +1516,9 @@ member2@gmail.com, 陳雅婷"
         loadUserVouchersInModal();
       }
       document.getElementById('close-uv-modal-btn').addEventListener('click', function () { uvModal.classList.add('hidden'); });
+      uvModal.addEventListener('click', function (e) {
+        if (e.target === uvModal) uvModal.classList.add('hidden');
+      });
       document.getElementById('uv-cancel-edit-btn').addEventListener('click', resetUvForm);
 
       function loadUserVouchersInModal() {
@@ -1280,7 +1536,7 @@ member2@gmail.com, 陳雅婷"
             var tr = document.createElement('tr');
             tr.innerHTML =
               '<td class="px-3 py-2.5">' + escapeHtml(v.brand || '禮券') + '</td>' +
-              '<td class="px-3 py-2.5 font-medium text-obsidian">' + escapeHtml(v.name) + '</td>' +
+              '<td class="px-3 py-2.5 font-medium text-obsidian">' + escapeHtml(v.name || '電子兌換禮券') + '</td>' +
               '<td class="px-3 py-2.5 text-right tabular-nums text-[#9A7839]">NT$ ' + Number(v.amount || 0).toLocaleString() + '</td>' +
               '<td class="px-3 py-2.5 text-center">' + (v.isUsed ? '已標記用完' : '尚未使用') + '</td>' +
               '<td class="px-3 py-2.5 text-right space-x-2">' +
@@ -1469,7 +1725,7 @@ member2@gmail.com, 陳雅婷"
         navigator.clipboard.writeText(lines.join('\n')).then(function () { alert('已複製到剪貼簿！'); });
       });
 
-      // ─── 管理員：批次匯入禮券與總覽 ──────────────────────────
+      // ─── 管理員：批次匯入禮券與總覽（含批次刪除） ────────────
       document.getElementById('download-voucher-template-btn').addEventListener('click', function () {
         var ws = XLSX.utils.json_to_sheet([
           { ownerEmail: 'member1@gmail.com', brand: '7-ELEVEN', name: '統一超商數位商品禮券', amount: 500, url: 'https://example.com/voucher/abc' }
@@ -1516,10 +1772,72 @@ member2@gmail.com, 陳雅婷"
         }
       });
 
+      var selectAllVouchersEl = document.getElementById('select-all-vouchers');
+      var batchDeleteVouchersBtn = document.getElementById('batch-delete-vouchers-btn');
+      var selectedVouchersCountEl = document.getElementById('selected-vouchers-count');
+
+      function getFilteredAdminVouchers() {
+        var kw = document.getElementById('admin-search-input').value.trim().toLowerCase();
+        return allVouchersAdmin.filter(function (v) {
+          if (!kw) return true;
+          return (v.ownerEmail || '').toLowerCase().indexOf(kw) !== -1 ||
+                 (v.brand || '').toLowerCase().indexOf(kw) !== -1 ||
+                 (v.name || '').toLowerCase().indexOf(kw) !== -1;
+        });
+      }
+
+      function updateVoucherSelectionUI(filteredList) {
+        var count = Object.keys(selectedVoucherIds).length;
+        selectedVouchersCountEl.textContent = count;
+        batchDeleteVouchersBtn.disabled = count === 0;
+        var list = filteredList || getFilteredAdminVouchers();
+        var allSelected = list.length > 0 && list.every(function (v) { return Boolean(selectedVoucherIds[v.id]); });
+        selectAllVouchersEl.checked = allSelected;
+      }
+
+      selectAllVouchersEl.addEventListener('change', function () {
+        var filtered = getFilteredAdminVouchers();
+        if (selectAllVouchersEl.checked) {
+          filtered.forEach(function (v) { selectedVoucherIds[v.id] = true; });
+        } else {
+          filtered.forEach(function (v) { delete selectedVoucherIds[v.id]; });
+        }
+        renderAdminOverview();
+      });
+
+      batchDeleteVouchersBtn.addEventListener('click', async function () {
+        var ids = Object.keys(selectedVoucherIds);
+        if (!ids.length) return;
+        if (!confirm("確定要永久刪除已勾選的 " + ids.length + " 張禮券嗎？")) return;
+
+        batchDeleteVouchersBtn.disabled = true;
+        try {
+          // Firestore 單次 batch 上限 500 筆，以每批 400 筆安全刪除
+          for (var i = 0; i < ids.length; i += 400) {
+            var chunk = ids.slice(i, i + 400);
+            var batch = db.batch();
+            chunk.forEach(function (id) {
+              batch.delete(db.collection("vouchers").doc(id));
+            });
+            await batch.commit();
+          }
+          var deletedMap = {};
+          ids.forEach(function (id) { deletedMap[id] = true; });
+          allVouchersAdmin = allVouchersAdmin.filter(function (v) { return !deletedMap[v.id]; });
+          selectedVoucherIds = {};
+          renderAdminOverview();
+          alert("已成功刪除 " + ids.length + " 張禮券！");
+        } catch (err) {
+          alert("批次刪除失敗：" + err.message);
+          updateVoucherSelectionUI();
+        }
+      });
+
       function loadAdminOverview() {
         if (!isAdmin) return;
+        selectedVoucherIds = {};
         var tbody = document.getElementById('admin-vouchers-tbody');
-        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">載入中...</td></tr>';
         db.collection("vouchers").get().then(function (snap) {
           allVouchersAdmin = [];
           snap.forEach(function (docSnap) {
@@ -1528,36 +1846,42 @@ member2@gmail.com, 陳雅婷"
           allVouchersAdmin.sort(function (a, b) { return (a.ownerEmail || '').localeCompare(b.ownerEmail || ''); });
           renderAdminOverview();
         }).catch(function (err) {
-          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-red-600">載入失敗：' + escapeHtml(err.message) + '</td></tr>';
         });
       }
 
       function renderAdminOverview() {
-        var kw = document.getElementById('admin-search-input').value.trim().toLowerCase();
-        var filtered = allVouchersAdmin.filter(function (v) {
-          if (!kw) return true;
-          return (v.ownerEmail || '').toLowerCase().indexOf(kw) !== -1 ||
-                 (v.brand || '').toLowerCase().indexOf(kw) !== -1 ||
-                 (v.name || '').toLowerCase().indexOf(kw) !== -1;
-        });
+        var filtered = getFilteredAdminVouchers();
         var tbody = document.getElementById('admin-vouchers-tbody');
         tbody.innerHTML = '';
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">查無符合條件的禮券。</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">查無符合條件的禮券。</td></tr>';
         } else {
           filtered.forEach(function (v) {
             var tr = document.createElement('tr');
             tr.className = 'hover:bg-[#FAF8F3]';
             tr.innerHTML =
+              '<td class="px-4 py-2.5 text-center">' +
+                '<input type="checkbox" class="v-select-cb rounded border-slate-300 cursor-pointer" ' + (selectedVoucherIds[v.id] ? 'checked' : '') + ' />' +
+              '</td>' +
               '<td class="px-4 py-2.5 font-mono text-slate-700">' + escapeHtml(v.ownerEmail) + '</td>' +
               '<td class="px-4 py-2.5 text-slate-600">' + escapeHtml(v.brand || '禮券') + '</td>' +
-              '<td class="px-4 py-2.5 text-obsidian font-medium">' + escapeHtml(v.name) + '</td>' +
+              '<td class="px-4 py-2.5 text-obsidian font-medium">' + escapeHtml(v.name || '電子兌換禮券') + '</td>' +
               '<td class="px-4 py-2.5 text-right tabular-nums font-medium text-[#9A7839]">NT$ ' + Number(v.amount || 0).toLocaleString() + '</td>' +
               '<td class="px-4 py-2.5 text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] border ' + (v.isUsed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200') + '">' + (v.isUsed ? '已標記用完' : '尚未使用') + '</span></td>' +
               '<td class="px-4 py-2.5 text-right"><button type="button" class="del-btn text-red-600 hover:underline text-[11px]">刪除</button></td>';
+
+            var cb = tr.querySelector('.v-select-cb');
+            cb.addEventListener('change', function () {
+              if (cb.checked) selectedVoucherIds[v.id] = true;
+              else delete selectedVoucherIds[v.id];
+              updateVoucherSelectionUI(filtered);
+            });
+
             tr.querySelector('.del-btn').addEventListener('click', function () {
-              if (!confirm("確定要刪除「" + v.ownerEmail + "」的「" + v.name + "」嗎？")) return;
+              if (!confirm("確定要刪除「" + v.ownerEmail + "」的「" + (v.name || '電子兌換禮券') + "」嗎？")) return;
               db.collection("vouchers").doc(v.id).delete().then(function () {
+                delete selectedVoucherIds[v.id];
                 allVouchersAdmin = allVouchersAdmin.filter(function (item) { return item.id !== v.id; });
                 renderAdminOverview();
               }).catch(function (err) { alert("刪除失敗：" + err.message); });
@@ -1569,6 +1893,7 @@ member2@gmail.com, 陳雅婷"
         var usedCnt = filtered.filter(function (v) { return v.isUsed; }).length;
         document.getElementById('admin-overview-summary').textContent =
           "顯示 " + filtered.length + " 張禮券｜總面額 NT$ " + sumAmt.toLocaleString() + "｜已標記用完 " + usedCnt + " 張";
+        updateVoucherSelectionUI(filtered);
       }
 
       document.getElementById('admin-search-input').addEventListener('input', renderAdminOverview);
@@ -1576,7 +1901,7 @@ member2@gmail.com, 陳雅婷"
       document.getElementById('admin-export-vouchers-btn').addEventListener('click', function () {
         if (!allVouchersAdmin.length) { alert('目前尚無可匯出的禮券資料。'); return; }
         var rows = allVouchersAdmin.map(function (v) {
-          return { '收件人 (Email)': v.ownerEmail, '品牌': v.brand, '禮券名稱': v.name, '面額': Number(v.amount || 0), '使用狀態': v.isUsed ? '已標記用完' : '尚未使用', '兌換連結': v.url };
+          return { '收件人 (Email)': v.ownerEmail, '品牌': v.brand || '禮券', '禮券名稱': v.name || '電子兌換禮券', '面額': Number(v.amount || 0), '使用狀態': v.isUsed ? '已標記用完' : '尚未使用', '兌換連結': v.url };
         });
         var wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '禮券發放總覽');
