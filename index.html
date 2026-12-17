@@ -744,9 +744,16 @@ member2@gmail.com, 陳雅婷"
       }
 
       function escapeHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>')
-          .replace(/"/g, '"').replace(/'/g, ''');
+        var map = {
+          '&': '&' + 'amp;',
+          '<': '&' + 'lt;',
+          '>': '&' + 'gt;',
+          '"': '&' + 'quot;',
+          "'": '&' + '#39;'
+        };
+        return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+          return map[m];
+        });
       }
 
       function sanitizeUrl(raw) {
